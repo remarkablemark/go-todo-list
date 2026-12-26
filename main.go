@@ -1,18 +1,32 @@
 package main
 
 import (
+	"bufio"
 	"fmt"
+	"io"
+	"log"
 	"os"
 )
 
 func main() {
-	name := "world"
-	if len(os.Args) > 1 {
-		name = os.Args[1]
+	if err := addTodo(os.Stdin, os.Stdout); err != nil {
+		log.Fatal(err)
 	}
-	fmt.Println(greet(name))
 }
 
-func greet(name string) string {
-	return "Hello, " + name + "!"
+func addTodo(in io.Reader, out io.Writer) error {
+	fmt.Print("Add todo: ")
+
+	reader := bufio.NewReader(in)
+	todo, err := reader.ReadString('\n')
+
+	if err != nil && err != io.EOF {
+		return err
+	}
+
+	if _, err := fmt.Fprintf(out, "Todo added: %s", todo); err != nil {
+		return err
+	}
+
+	return nil
 }

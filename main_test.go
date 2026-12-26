@@ -1,8 +1,11 @@
 package main
 
-import "testing"
+import (
+	"bytes"
+	"testing"
+)
 
-func TestGreet(t *testing.T) {
+func TestAddTodo(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
@@ -10,16 +13,23 @@ func TestGreet(t *testing.T) {
 		in   string
 		want string
 	}{
-		{name: "default", in: "world", want: "Hello, world!"},
-		{name: "named", in: "Person", want: "Hello, Person!"},
+		{name: "add empty", in: "", want: "Todo added: "},
+		{name: "add item", in: "Buy eggs", want: "Todo added: Buy eggs"},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
-			if got := greet(tt.in); got != tt.want {
-				t.Errorf("greet(%q) = %q, want %q", tt.in, got, tt.want)
+			input := bytes.NewBufferString(tt.in)
+			var output bytes.Buffer
+
+			if err := addTodo(input, &output); err != nil {
+				t.Fatalf("addTodo returned an error: %v", err)
+			}
+
+			if got := output.String(); got != tt.want {
+				t.Errorf("output = %q, want %q", got, tt.want)
 			}
 		})
 	}

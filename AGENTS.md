@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Development guidelines for this Go to-do list (Go 1.27+)
+Development guidelines for this Go todo list (Go 1.27+)
 
 ## Quick Start
 

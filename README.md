@@ -1,6 +1,6 @@
 # go-todo-list
 
-🐹 Go to-do list.
+🐹 Go todo list.
 
 ## Requirements
 

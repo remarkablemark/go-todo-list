@@ -1,4 +1,4 @@
-BINARY := go-template
+BINARY := go-todo-list
 ARGS   ?=
 GO     ?= go
 

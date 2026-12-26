@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Development guidelines for this Go project template (Go 1.27+)
+Development guidelines for this Go to-do list (Go 1.27+)
 
 ## Quick Start
 
@@ -13,7 +13,7 @@ make lint
 ## Commands
 
 ```sh
-make build  # Build bin/go-template
+make build  # Build bin/go-todo-list
 make run    # Run the program
 make test   # Run go test -race -cover ./...
 make lint   # Run go tool golangci-lint run

@@ -1,4 +1,4 @@
-module github.com/remarkablemark/go-template
+module github.com/remarkablemark/go-todo-list
 
 go 1.27
 

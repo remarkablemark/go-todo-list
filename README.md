@@ -1,6 +1,6 @@
-# go-template
+# go-todo-list
 
-🐹 Go project template.
+🐹 Go to-do list.
 
 ## Requirements
 
@@ -11,20 +11,8 @@
 Clone the repository:
 
 ```sh
-git clone https://github.com/remarkablemark/go-template.git
-cd go-template
-```
-
-Update the module path to match your repository:
-
-```sh
-go mod edit -module github.com/<username>/<repository>
-```
-
-Optionally, rename the `BINARY` value in the [Makefile](Makefile):
-
-```sh
-sed -i '' -e 's/go-template/my-project/g' Makefile
+git clone https://github.com/remarkablemark/go-todo-list.git
+cd go-todo-list
 ```
 
 ## Usage
@@ -43,7 +31,7 @@ Or build and run the binary:
 
 ```sh
 make build
-./bin/go-template Name
+./bin/go-todo-list Name
 ```
 
 ## Commands
@@ -53,7 +41,7 @@ Run the program (`make run ARGS=Name` passes an argument):
 ```sh
 make run
 ```
-Build the binary at `bin/go-template`:
+Build the binary at `bin/go-todo-list`:
 
 ```sh
 make build

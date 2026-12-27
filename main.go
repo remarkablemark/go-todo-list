@@ -42,7 +42,7 @@ func todoList(in io.Reader, out io.Writer) error {
 			}
 
 			todo := strings.TrimSpace(scanner.Text())
-			if _, err := fmt.Fprintf(out, "Added todo: %s", todo); err != nil {
+			if _, err := fmt.Fprintf(out, "Added todo: %s\n", todo); err != nil {
 				return err
 			}
 

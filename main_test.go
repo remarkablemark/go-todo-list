@@ -2,10 +2,11 @@ package main
 
 import (
 	"bytes"
+	"strings"
 	"testing"
 )
 
-func TestAddTodo(t *testing.T) {
+func TestTodoList(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
@@ -13,8 +14,8 @@ func TestAddTodo(t *testing.T) {
 		in   string
 		want string
 	}{
-		{name: "add empty", in: "", want: "Todo added: "},
-		{name: "add item", in: "Buy eggs", want: "Todo added: Buy eggs"},
+		{name: "add item", in: "add\nBuy eggs\nexit", want: "Added todo: Buy eggs"},
+		{name: "exit", in: "exit", want: "Goodbye!"},
 	}
 
 	for _, tt := range tests {
@@ -24,12 +25,12 @@ func TestAddTodo(t *testing.T) {
 			input := bytes.NewBufferString(tt.in)
 			var output bytes.Buffer
 
-			if err := addTodo(input, &output); err != nil {
-				t.Fatalf("addTodo returned an error: %v", err)
+			if err := todoList(input, &output); err != nil {
+				t.Fatalf("todoList returned an error: %v", err)
 			}
 
-			if got := output.String(); got != tt.want {
-				t.Errorf("output = %q, want %q", got, tt.want)
+			if got := output.String(); !strings.Contains(got, tt.want) {
+				t.Errorf("output = %q, want it to contain %q", got, tt.want)
 			}
 		})
 	}

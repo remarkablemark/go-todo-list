@@ -15,7 +15,9 @@ func TestTodoList(t *testing.T) {
 		want string
 	}{
 		{name: "add item", in: "add\nBuy eggs\nexit", want: "Added todo: Buy eggs"},
+		{name: "help", in: "help\nexit", want: "Available commands:"},
 		{name: "exit", in: "exit", want: "Goodbye!"},
+		{name: "unknown", in: "unknown\nexit", want: "Unknown command: unknown"},
 	}
 
 	for _, tt := range tests {

@@ -16,7 +16,7 @@ func main() {
 }
 
 func todoList(in io.Reader, out io.Writer) error {
-	reader := bufio.NewReader(in)
+	scanner := bufio.NewScanner(in)
 
 	fmt.Println("Welcome to todo list!")
 	fmt.Println("Type 'help' for commands or 'exit' to quit.")
@@ -24,12 +24,11 @@ func todoList(in io.Reader, out io.Writer) error {
 	for {
 		fmt.Print("> ")
 
-		input, err := reader.ReadString('\n')
-		if err != nil && err != io.EOF {
-			return err
+		if !scanner.Scan() {
+			return scanner.Err()
 		}
 
-		input = strings.TrimSpace(input)
+		input := strings.TrimSpace(scanner.Text())
 
 		switch input {
 		case "":
@@ -38,11 +37,11 @@ func todoList(in io.Reader, out io.Writer) error {
 		case "add":
 			fmt.Print("Add todo: ")
 
-			todo, err := reader.ReadString('\n')
-			if err != nil {
-				return err
+			if !scanner.Scan() {
+				return scanner.Err()
 			}
 
+			todo := strings.TrimSpace(scanner.Text())
 			if _, err := fmt.Fprintf(out, "Added todo: %s", todo); err != nil {
 				return err
 			}

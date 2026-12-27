@@ -28,38 +28,61 @@ func todoList(in io.Reader, out io.Writer) error {
 			return scanner.Err()
 		}
 
-		input := strings.TrimSpace(scanner.Text())
+		command := strings.TrimSpace(scanner.Text())
 
-		switch input {
-		case "":
-			continue
-
-		case "add":
-			fmt.Print("Add todo: ")
-
-			if !scanner.Scan() {
-				return scanner.Err()
-			}
-
-			todo := strings.TrimSpace(scanner.Text())
-			if _, err := fmt.Fprintf(out, "Added todo: %s\n", todo); err != nil {
-				return err
-			}
-
-		case "exit", "quit":
-			if _, err := fmt.Fprintln(out, "Goodbye!"); err != nil {
-				return err
-			}
-			return nil
-
-		case "help":
-			fmt.Println("Available commands:")
-			fmt.Println("  add - Add a todo item")
-			fmt.Println("  help - Show commands")
-			fmt.Println("  exit - Quit the terminal")
-
-		default:
-			fmt.Println("Unknown command:", input)
+		shouldContinue, err := handleCommand(command, scanner, out)
+		if err != nil {
+			return err
 		}
+
+		if !shouldContinue {
+			return nil
+		}
+	}
+}
+
+func handleCommand(command string, scanner *bufio.Scanner, out io.Writer) (bool, error) {
+	switch command {
+	case "exit", "quit":
+		if _, err := fmt.Fprintln(out, "Goodbye!"); err != nil {
+			return false, err
+		}
+
+		return false, nil
+
+	case "help":
+		if _, err := fmt.Fprintln(out, "Available commands:"); err != nil {
+			return false, err
+		}
+
+		fmt.Println("  add - Add a todo")
+		fmt.Println("  help - Show commands")
+		fmt.Println("  exit - Quit the terminal")
+
+		return true, nil
+
+	case "add":
+		fmt.Print("Add todo: ")
+
+		if !scanner.Scan() {
+			return false, scanner.Err()
+		}
+
+		todo := strings.TrimSpace(scanner.Text())
+		if _, err := fmt.Fprintf(out, "Added todo: %s\n", todo); err != nil {
+			return false, err
+		}
+
+		return true, nil
+
+	case "":
+		return true, nil
+
+	default:
+		if _, err := fmt.Fprintln(out, "Unknown command:", command); err != nil {
+			return false, err
+		}
+
+		return true, nil
 	}
 }

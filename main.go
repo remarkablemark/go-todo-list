@@ -6,6 +6,8 @@ import (
 	"io"
 	"log"
 	"os"
+	"slices"
+	"strconv"
 	"strings"
 )
 
@@ -60,6 +62,7 @@ func handleCommand(command string, scanner *bufio.Scanner, out io.Writer) (bool,
 		}
 
 		fmt.Println("  add  - Add a todo")
+		fmt.Println("  del  - Delete a todo")
 		fmt.Println("  list - List todos")
 		fmt.Println("  help - Show commands")
 		fmt.Println("  exit - Quit the terminal")
@@ -79,8 +82,41 @@ func handleCommand(command string, scanner *bufio.Scanner, out io.Writer) (bool,
 
 		return true, nil
 
-	case "list":
+	case "list", "show":
+		if hasTodos, err := checkTodos(out); !hasTodos || err != nil {
+			if !hasTodos {
+				return true, nil
+			}
+
+			return false, err
+		}
+
 		if err := listTodos(out); err != nil {
+			return false, err
+		}
+
+		return true, nil
+
+	case "del", "delete":
+		if hasTodos, err := checkTodos(out); !hasTodos || err != nil {
+			if !hasTodos {
+				return true, nil
+			}
+
+			return false, err
+		}
+
+		if err := listTodos(out); err != nil {
+			return false, err
+		}
+
+		fmt.Print("Enter a number: ")
+
+		if !scanner.Scan() {
+			return false, scanner.Err()
+		}
+
+		if err := deleteTodo(scanner.Text(), out); err != nil {
 			return false, err
 		}
 
@@ -107,18 +143,60 @@ func addTodo(todo string, out io.Writer) error {
 	}
 
 	todos = append(todos, todo)
-	if _, err := fmt.Fprintln(out, "Added todo:", todo); err != nil {
+	if _, err := fmt.Fprintln(out, "Added:", todo); err != nil {
 		return err
 	}
 
 	return nil
 }
 
-// listTodos list todos.
+// listTodos lists todos.
 func listTodos(out io.Writer) error {
-	if _, err := fmt.Fprintln(out, "Todos:", todos); err != nil {
+	if _, err := fmt.Fprintln(out, "Todos:"); err != nil {
+		return err
+	}
+
+	for i, todo := range todos {
+		if _, err := fmt.Fprintf(out, "%d. %s\n", i+1, todo); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
+// deleteTodo deletes a todo.
+func deleteTodo(number string, out io.Writer) error {
+	number = strings.TrimSpace(number)
+
+	if number == "" {
+		return nil
+	}
+
+	num, err := strconv.Atoi(number)
+	if err != nil {
+		return err
+	}
+
+	todo := todos[num-1]
+	todos = slices.Delete(todos, num-1, num)
+
+	if _, err := fmt.Fprintln(out, "Deleted:", todo); err != nil {
 		return err
 	}
 
 	return nil
+}
+
+// checkTodos checks if there are todos.
+func checkTodos(out io.Writer) (bool, error) {
+	if len(todos) > 0 {
+		return true, nil
+	}
+
+	if _, err := fmt.Fprintln(out, "There are no todos"); err != nil {
+		return false, err
+	}
+
+	return false, nil
 }

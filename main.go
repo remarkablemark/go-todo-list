@@ -59,7 +59,8 @@ func handleCommand(command string, scanner *bufio.Scanner, out io.Writer) (bool,
 			return false, err
 		}
 
-		fmt.Println("  add - Add a todo")
+		fmt.Println("  add  - Add a todo")
+		fmt.Println("  list - List todos")
 		fmt.Println("  help - Show commands")
 		fmt.Println("  exit - Quit the terminal")
 
@@ -72,7 +73,16 @@ func handleCommand(command string, scanner *bufio.Scanner, out io.Writer) (bool,
 			return false, scanner.Err()
 		}
 
-		addTodo(scanner.Text(), out)
+		if err := addTodo(scanner.Text(), out); err != nil {
+			return false, err
+		}
+
+		return true, nil
+
+	case "list":
+		if err := listTodos(out); err != nil {
+			return false, err
+		}
 
 		return true, nil
 
@@ -89,18 +99,26 @@ func handleCommand(command string, scanner *bufio.Scanner, out io.Writer) (bool,
 }
 
 // addTodo adds a todo.
-func addTodo(todo string, out io.Writer) string {
+func addTodo(todo string, out io.Writer) error {
 	todo = strings.TrimSpace(todo)
 
-	if todo != "" {
-		todos = append(todos, todo)
-
-		if _, err := fmt.Fprintf(out, "Added todo: %s\n", todo); err != nil {
-			return ""
-		}
-
-		return todo
+	if todo == "" {
+		return nil
 	}
 
-	return ""
+	todos = append(todos, todo)
+	if _, err := fmt.Fprintln(out, "Added todo:", todo); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+// listTodos list todos.
+func listTodos(out io.Writer) error {
+	if _, err := fmt.Fprintln(out, "Todos:", todos); err != nil {
+		return err
+	}
+
+	return nil
 }

@@ -14,7 +14,8 @@ func TestTodoList(t *testing.T) {
 		in   string
 		want string
 	}{
-		{name: "add item", in: "add\nBuy eggs\nexit", want: "Added todo: Buy eggs"},
+		{name: "add todo", in: "add\nBuy eggs\nexit", want: "Added todo: Buy eggs"},
+		{name: "list todos", in: "list\nexit", want: "Todos: [Buy eggs]"},
 		{name: "help", in: "help\nexit", want: "Available commands:"},
 		{name: "exit", in: "exit", want: "Goodbye!"},
 		{name: "unknown", in: "unknown\nexit", want: "Unknown command: unknown"},
@@ -22,8 +23,6 @@ func TestTodoList(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-
 			input := bytes.NewBufferString(tt.in)
 			var output bytes.Buffer
 

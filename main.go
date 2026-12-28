@@ -15,6 +15,9 @@ func main() {
 	}
 }
 
+var todos []string
+
+// todoList runs the interactive application.
 func todoList(in io.Reader, out io.Writer) error {
 	scanner := bufio.NewScanner(in)
 
@@ -41,6 +44,7 @@ func todoList(in io.Reader, out io.Writer) error {
 	}
 }
 
+// handleCommand dispatches and executes commands.
 func handleCommand(command string, scanner *bufio.Scanner, out io.Writer) (bool, error) {
 	switch command {
 	case "exit", "quit":
@@ -68,10 +72,7 @@ func handleCommand(command string, scanner *bufio.Scanner, out io.Writer) (bool,
 			return false, scanner.Err()
 		}
 
-		todo := strings.TrimSpace(scanner.Text())
-		if _, err := fmt.Fprintf(out, "Added todo: %s\n", todo); err != nil {
-			return false, err
-		}
+		addTodo(scanner.Text(), out)
 
 		return true, nil
 
@@ -85,4 +86,21 @@ func handleCommand(command string, scanner *bufio.Scanner, out io.Writer) (bool,
 
 		return true, nil
 	}
+}
+
+// addTodo adds a todo.
+func addTodo(todo string, out io.Writer) string {
+	todo = strings.TrimSpace(todo)
+
+	if todo != "" {
+		todos = append(todos, todo)
+
+		if _, err := fmt.Fprintf(out, "Added todo: %s\n", todo); err != nil {
+			return ""
+		}
+
+		return todo
+	}
+
+	return ""
 }
